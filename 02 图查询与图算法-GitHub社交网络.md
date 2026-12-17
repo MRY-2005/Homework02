@@ -3,8 +3,6 @@
 
 ## 目录
 
-- [实验二 图查询与图算法 —— GitHub 开发者社交网络分析](#实验二-图查询与图算法--github-开发者社交网络分析)
-  - [目录](#目录)
   - [一、数据集介绍](#一数据集介绍)
     - [1.1 数据集来源](#11-数据集来源)
     - [1.2 数据集用途与本实验的关系](#12-数据集用途与本实验的关系)
@@ -62,11 +60,10 @@
 
 | 图算法 | 现实意义 |
 |---|---|
-| 最短路径 | 网络距离与可达性分析（六度分隔） |
+| 最短路径 | 网络距离与可达性分析 |
 | PageRank（中心性） | 识别高影响力开发者（KOL），可用于开发者排行、内容推荐 |
 | Node2Vec（节点嵌入） | 把图结构变成向量，是用户画像、推荐、风控的基础技术 |
 | 共同邻居（链接预测） | 即"你可能想关注的人"，好友推荐的核心原理 |
-| | |
 
 此外，该数据集自带节点**标签**（`ml_target`），正好支撑"节点嵌入 → 节点分类"的演示；节点特征（star 过的仓库，`features.json`）在本实验中未使用（见 2.3 节）。
 
@@ -86,7 +83,6 @@
 | 时序性 | 非时序（静态快照） |
 | 密度（Density） | 0.001 |
 | 传递性（Transitivity） | 0.013 |
-| | |
 
 > **属性 / 特征 / 标签的区别**：
 > - **属性（Attributes）**：节点上实际存储的字段，这里是 `id`、`name`、`ml_target` 三列（即 `musae_git_target.csv` 的三个字段，也是导入 TuGraph 时 Developer 节点的三个属性）。
@@ -102,7 +98,6 @@
 | `musae_git_target.csv` | 标签表，三列 `id, name, ml_target`，共 37,700 行 |
 | `musae_git_features.json` | 节点特征文件：JSON 对象，key 为节点 id（字符串 `"0"`~`"37699"`），value 为该开发者 star 过的仓库 id 列表（匿名化整数） |
 | `README.txt` / `citing.txt` | 数据说明与引用信息 |
-| | |
 
 **`musae_git_features.json` 内容说明：**
 
@@ -118,7 +113,6 @@
 |---|---|---|---|
 | 0 | Web 开发者 | 27,961 | 74.17% |
 | 1 | ML 开发者 | 9,739 | 25.83% |
-| | |
 
 可以看到这是一个**类别不平衡**的二分类问题，ML 开发者约占总数的四分之一。
 
@@ -143,7 +137,6 @@ TuGraph 采用**属性图模型**，由**顶点（Node）**、**边（Relationsh
 |---|---|---|
 | 点数据表（`Developer`） | `musae_git_target.csv` | `id`（主键）、`name`、`ml_target` |
 | 边数据表（`FOLLOWS`） | `musae_git_edges.csv` | `id_1`（起点）、`id_2`（终点） |
-| | |
 
 导入过程如下：
 
@@ -281,7 +274,6 @@ RETURN n.name LIMIT 10;
 | PageRank | 图的中心性 | 识别网络中最重要的开发者 | TuGraph 内置 `algo.pagerank` |
 | **Node2Vec** | **节点嵌入** | 得到节点低维向量，用于节点分类 | 本地 Python（gensim） |
 | Common Neighbors | 链接预测 | 预测潜在的关注关系 | Cypher语句 |
-| | |
 
 > **实现方式说明**：Node2Vec（节点嵌入）因云实例无对应内置过程（且禁用了自定义存储过程），改用本地 Python（gensim）实现，读取同一份数据计算。
 
@@ -323,9 +315,8 @@ RETURN nodeIds, relationshipIds, cost;
 | `nodeCount` | 这条路径经过的节点数（含起点、终点） |
 | `totalCost` | 路径总代价（无权图里即跳数/边数） |
 | `path` | 路径本身（节点—关系的完整序列） |
-| | |
 
-1. 查询两个开发者之间所有的最短路径（`algo.allShortestPaths`）：
+2. 查询两个开发者之间所有的最短路径（`algo.allShortestPaths`）：
 
 ![开发者之间的所有最短路径查询结果](git_web_ml/10.png)
 
@@ -334,7 +325,6 @@ RETURN nodeIds, relationshipIds, cost;
 | `nodeIds` | 每条路径经过的节点 id 列表 |
 | `relationshipIds` | 每条路径经过的关系（边）id 列表 |
 | `cost` | 每条路径的代价 |
-| | |
 
 > 两者区别：`shortestPath` 只返回**一条**最短路径，`allShortestPaths` 返回**所有**等长最短路径（可能多行）。
 
@@ -424,7 +414,6 @@ PageRank 得分最高的节点是网络中的高影响力开发者。实际运�
 | `x = t`（回头，回到刚来的节点） | `1/p` |
 | `x` 是 `t` 的邻居（离 `t` 一跳，留在附近） | `1` |
 | `x` 不是 `t` 的邻居（离 `t` 两跳，往外走） | `1/q` |
-| | |
 
 权重越大越容易被选中，于是两个参数的作用是：
 
@@ -576,7 +565,6 @@ for b, score in recommend_by_common_neighbors(G, 31890):
 | 8 | isaacs | 833 |
 | 9 | getify | 794 |
 | 10 | daimajia | 790 |
-| | |
 
 `commonFriends` 表示该对象与 `dalinhuang99` 共同关注的人数。共同邻居越多，说明两人技术兴趣越接近、越可能互相关注。结果中出现了 `addyosmani`、`jeresig`（jQuery 作者）、`isaacs`（npm 作者）、`mdo`（Bootstrap 作者）、`getify` 等知名开发者，说明推荐结果合理。
 
